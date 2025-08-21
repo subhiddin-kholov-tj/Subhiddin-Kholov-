@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VIP.INTER.SHOP — Интернет Магазин</title>
+<style>
+:root{
+  --primary:#1e3a8a;
+  --primary2:#3b82f6;
+  --bg:#f5f7fb;
+  --card:#ffffff;
+}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#111827}
+header{background:linear-gradient(90deg,var(--primary),var(--primary2));color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+header .brand{display:flex;align-items:center;gap:12px}
+header img{height:56px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+header h1{font-size:20px;margin:0;letter-spacing:.5px}
+header .spacer{flex:1}
+header .auth-controls{display:flex;gap:8px}
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 14px;background:#0f172a;color:#fff;cursor:pointer;font-weight:600;transition:.2s}
+.btn:hover{opacity:.95;transform:translateY(-1px)}
+.btn.secondary{background:rgba(255,255,255,.15);backdrop-filter:saturate(180%) blur(6px)}
+.container{max-width:1200px;margin:auto;padding:20px}
+.hero{background:var(--card);padding:16px 18px;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.06);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero .logo-circle{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary2),#93c5fd);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}
+.product{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:0 6px 16px rgba(2,6,23,.06);transition:.2s;position:relative}
+.product:hover{transform:translateY(-4px)}
+.product img{width:100%;height:200px;object-fit:cover;border-radius:12px}
+.price{font-weight:800;margin:6px 0}
+.cart,.account{margin-top:28px;background:var(--card);padding:18px;border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.06)}
+input,textarea{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px}
+ul{margin:0;padding-left:18px}
+.muted{color:#6b7280}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.row{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.modal-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.caps{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-top:8px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:700;font-size:12px}
+.qty-controls{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+.qty-controls button{width:28px;height:28px;font-weight:bold;font-size:16px}
+.search-bar{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.search-bar input{flex:1}
+#qrCode{margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="https://i.ibb.co/x853jZKv/Screenshot-2025-08-15-08-31-11-01-40deb401b9ffe8e1df2f1cc5ba480b12-removebg.png" alt="VIP INTER SHOP Logo">
+    <div>
+      <h1>VIP.INTER.SHOP</h1>
+      <div class="pill">Интернет‑магазини ҳамачиз</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="auth-controls">
+    <button class="btn secondary" id="btnAccount" onclick="openAccount()">Кабинет</button>
+    <button class="btn" id="btnLogin" onclick="openLogin()">Дохил шудан</button>
+    <button class="btn" id="btnLogout" style="display:none" onclick="doLogout()">Баромадан</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <div class="logo-circle">VIP</div>
+    <div>
+      <strong>Хуш омадед!</strong>
+      <div class="muted">Сабт шавед бо рақами Тоҷикистон ва фармоишҳоро бинед.</div>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Ҷустуҷӯ бо номи маҳсулот...">
+    <button class="btn" onclick="filterProducts()">Ҷустуҷӯ</button>
+    <button class="btn secondary" onclick="renderProducts()">Баргардони ҳамаи маҳсулот</button>
+  </div>
+
+  <h2 style="margin-top:22px">Каталоги маҳсулот</h2>
+  <div class="products" id="products"></div>
+
+  <div class="cart">
+    <h2>Корзина</h2>
+    <ul id="cart"></ul>
+    <p><strong>Ҷами нарх:</strong> <span id="total">0</span> сомонӣ</p>
+
+    <h3>Маълумоти шумо</h3>
+    <div class="row">
+      <input type="text" id="name" placeholder="Номи пурра">
+      <input type="text" id="phone" placeholder="Рақами телефон (+992...)" />
+    </div>
+    <textarea id="address" placeholder="Адрес"></textarea>
+
+    <button class="btn" onclick="orderWhatsApp()">Фармоиш дар WhatsApp</button>
+    <button class="btn" onclick="payOnline()">Пардохт онлайн</button>
+    <div id="qrCode"></div>
+  </div>
+
+  <div class="account" id="account" style="display:none">
+    <h2>Кабинети шахсӣ</h2>
+    <p class="muted">Телефон: <span id="accPhone">—</span></p>
+    <div class="row">
+      <input id="accName" placeholder="Ном (ихтиёрӣ)">
+      <input id="accCity" placeholder="Шаҳр (ихтиёрӣ)">
+    </div>
+    <textarea id="accAddress" placeholder="Адреси пурра"></textarea>
+    <button class="btn" onclick="saveProfile()">Сабт кардани профил</button>
+    <p class="caps">Таърихи фармоиш</p>
+    <ul id="orderHistory"></ul>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-card">
+    <h3>Дохил шудан бо телефон</h3>
+    <p class="muted">Рақами Тоҷикистонро ворид кунед (масалан: +992917112636)</p>
+    <input type="tel" id="loginPhone" placeholder="+992...">
+    <button class="btn" style="margin-top:10px" onclick="loginWithoutCode()">Дохил шудан</button>
+    <button class="btn secondary" style="margin-top:8px" onclick="closeLogin()">Бекор</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const products = [
+  {id:1, name:"Соати занона + маҷмӯаи зеварҳо", price:99, img:"https://i.ibb.co/bgmdFjxM/IMG-20250816-025306-847.webp"},
+  {id:2, name:"Маҷмӯаи атри мардона Jean Miss", price:85, img:"https://i.ibb.co/TM2H0SQQ/IMG-20250816-033809-875.webp"},
+  {id:3, name:"Атри мардона Hayaati Lattafa", price:90, img:"https://i.ibb.co/fV0sP2b3/IMG-20250816-081017-191.webp"},
+  {id:4, name:"Атри занона Hayaati Lattafa", price:90, img:"https://i.ibb.co/wNkpvswN/IMG-20250816-081653-785.webp"},
+  {id:5, name:"Аппарати мойкаи портативӣ", price:200, img:"https://i.ibb.co/1fvwJCKy/IMG-20250817-133514-410.webp"},
+  {id:6, name:"Курсии мошин", price:800, img:"https://i.ibb.co/XkYw3z6J/1755540521115.jpg"},
+  {id:7, name:"Чехол курсии мошин", price:450, img:"https://i.ibb.co/JNqqygT/535824924-17845236372552414-7366008355242990232-n.webp"},
+  {id:8, name:"Зарядкаи мошин Star Night", price:100, img:"https://i.ibb.co/r2jmt3QJ/Screenshot-2025-08-20-05-57-22-14-e41039de8eaacf222a951c16e0560c66.jpg"}
+];
+const cart = [];
+const qtyMap = {};
+
+function renderProducts(list=products){
+  const container = document.getElementById('products');
+  container.innerHTML='';
+  list.forEach(p=>{
+    container.innerHTML += `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}" />
+        <h3>${p.name}</h3>
+        <div class="price">${p.price} сомонӣ</div>
+        <div class="qty-controls">
+          <button onclick="decreaseQty(${p.id})">-</button>
+          <span id="qty-${p.id}">1</span>
+          <button onclick="increaseQty(${p.id})">+</button>
+        </div>
+        <button class="btn" onclick="addToCart(${p.id})">Илова ба корзина</button>
+      </div>`
+  })
+}
+
+function filterProducts(){
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = products.filter(p=>p.name.toLowerCase().includes(query));
+  renderProducts(filtered);
+}
+
+function increaseQty(id){ qtyMap[id]=(qtyMap[id]||1)+1; document.getElementById(`qty-${id}`).textContent=qtyMap[id]; }
+function decreaseQty(id){ if(qtyMap[id]>1){ qtyMap[id]-=1; document.getElementById(`qty-${id}`).textContent=qtyMap[id]; } }
+
+function addToCart(id){
+  const pr = products.find(p=>p.id===id);
+  const qty = qtyMap[id]||1;
+  const existing = cart.find(c=>c.id===id);
+  if(existing){ existing.qty += qty; } else { cart.push({...pr, qty}); }
+  renderCart();
+}
+
+function renderCart(){
+  const cartEl = document.getElementById('cart');
+  const totalEl = document.getElementById('total');
+  cartEl.innerHTML=''; let total=0;
+  cart.forEach(it=>{ 
+    total += it.price*it.qty; 
+    cartEl.innerHTML += `<li>${it.name} — ${it.price} x ${it.qty} = ${it.price*it.qty} сомонӣ <button onclick="removeFromCart(${it.id})">❌</button></li>`;
+  })
+  totalEl.textContent = total;
+}
+
+function removeFromCart(id){
+  const index = cart.findIndex(c=>c.id===id);
+  if(index>=0){ cart.splice(index,1); renderCart(); }
+}
+
+function orderWhatsApp(){
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  if(cart.length===0){ alert('Корзина холӣ аст!'); return; }
+  if(!phone){ alert('Лутфан рақами телефонро ворид кунед!'); return; }
+  let text = `🛒 Фармоиши нав:%0A`;
+  cart.forEach(item=>{ text += `- ${item.name} (${item.price} x ${item.qty} = ${item.price*item.qty} сомонӣ)%0A`; });
+  const total = document.getElementById('total').innerText;
+  text += `👉 Ҳамаги: ${total} сомонӣ%0A%0A👤 Ном: ${name}%0A📞 Телефон: ${phone}%0A📍 Адрес: ${address}`;
+  window.open(`https://wa.me/992917112636?text=${text}`,'_blank');
+}
+
+function payOnline(){
+  const total = document.getElementById('total').innerText;
+  if(cart.length===0){ alert('Корзина холӣ аст!'); return; }
+
+  const paymentLink = `https://bank.tj/pay?amount=${total}`;
+
+  document.getElementById('qrCode').innerHTML='';
+  new QRCode(document.getElementById('qrCode'), {
+    text: paymentLink,
+    width: 180,
+    height: 180,
+    colorDark : "#000000",
+    colorLight : "#ffffff",
+    correctLevel : QRCode.CorrectLevel.H
+  });
+
+  alert('Барои пардохт QR-кодро скан кунед ё линкро кушоед.');
+  window.open(paymentLink,'_blank');
+}
+
+const loginModal = document.getElementById('loginModal');
+const btnLogin = document.getElementById('btnLogin');
+const btnLogout = document.getElementById('btnLogout');
+const accountBox = document.getElementById('account');
+const accPhone = document.getElementById('accPhone');
+
+function openLogin(){ loginModal.classList.add('open'); }
+function closeLogin(){ loginModal.classList.remove('open'); }
+function openAccount(){ accountBox.style.display='block'; window.scrollTo({top:accountBox.offsetTop-60, behavior:'smooth'}); }
+
+function loginWithoutCode(){
+  const phone = (document.getElementById('loginPhone').value||'').trim();
+  if(!phone.startsWith('+992')){ alert('Рақами Тоҷикистонро бо +992 ворид кунед.'); return; }
+  localStorage.setItem('userPhone', phone);
+  accPhone.textContent = phone;
+  btnLogin.style.display='none';
+  btnLogout.style.display='inline-block';
+  accountBox.style.display='block';
+  closeLogin();
+}
+
+function doLogout(){
+  localStorage.removeItem('userPhone');
+  accPhone.textContent='—';
+  btnLogin.style.display='inline-block';
+  btnLogout.style.display='none';
+  accountBox.style.display='none';
+}
+
+function saveProfile(){
+  const name = document.getElementById('accName').value.trim();
+  const city = document.getElementById('accCity').value.trim();
+  const address = document.getElementById('accAddress').value.trim();
+  localStorage.setItem('profile', JSON.stringify({name, city, address}));
+  alert('Профил сабт шуд!');
+}
+
+// Check if already logged in
+document.addEventListener('DOMContentLoaded', ()=>{
+  const phone = localStorage.getItem('userPhone');
+  if(phone){
+    accPhone.textContent = phone;
+    btnLogin.style.display='none';
+    btnLogout.style.display='inline-block';
+    accountBox.style.display='block';
+  }
+  renderProducts();
+});
+</script>
+</body>
+</html>
